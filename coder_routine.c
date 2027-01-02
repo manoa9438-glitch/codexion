@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   coder_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/29 10:14:36 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 11:23:34 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:18:47 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,6 @@ int	wait_for_my_turn(t_coder *coder)
 	{
 		if (is_stopped(sim))
 		{
-			heap_remove(sim->heap, coder);
 			pthread_mutex_unlock(&sim->queue_mutex);
 			return (0);
 		}
@@ -45,6 +44,17 @@ int	wait_for_my_turn(t_coder *coder)
 		}
 		wait_cond_slice(sim, &sim->queue_mutex);
 	}
+}
+
+void	wait_cond_slice(t_sim *sim, pthread_mutex_t *mutex)
+{
+	struct timespec	ts;
+	long			wake_up;
+
+	wake_up = get_time_ms() + 1;
+	ts.tv_sec = wake_up / 1000;
+	ts.tv_nsec = (wake_up % 1000) * 1000000;
+	pthread_cond_timedwait(&sim->cond, mutex, &ts);
 }
 
 void	*coder_routine(void *arg)

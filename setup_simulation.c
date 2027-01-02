@@ -3,16 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   setup_simulation.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/28 15:56:06 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 11:08:08 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:39:25 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
 
-//initie le time de chaque mutex et check si tout a etais cree
 int	init_sync_primitives(t_sim *sim)
 {
 	if (pthread_mutex_init(&sim->queue_mutex, NULL) != 0)
@@ -38,7 +37,6 @@ int	init_sync_primitives(t_sim *sim)
 	return (1);
 }
 
-
 int	sim_init(t_sim *sim, t_config *config_file)
 {
 	int	is_edf;
@@ -60,7 +58,6 @@ int	sim_init(t_sim *sim, t_config *config_file)
 	}
 	return (1);
 }
-
 
 void	join_coders(t_sim *sim, int count)
 {

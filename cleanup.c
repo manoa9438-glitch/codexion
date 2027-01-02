@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cleanup.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/29 10:41:43 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 11:11:15 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:14:03 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,12 +50,13 @@ void	destroy_sync_primitives(t_sim *sim)
 
 void	cleanup_sim(t_sim *sim)
 {
-	int n;
+	int	n;
 
 	if (!sim)
 		return ;
 	n = sim->config_file.number_of_coders;
-	if (sim->heap && (heap_destroy(sim->heap), sim->heap = NULL, 1));
+	heap_destroy(sim->heap);
+	sim->heap = NULL;
 	if (sim->dongles)
 	{
 		destroy_dongles_partial(sim->dongles, n);

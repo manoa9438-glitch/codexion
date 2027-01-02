@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dongles.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/30 11:52:50 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 12:47:34 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:24:10 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ void	take_dongle(t_coder *coder, t_dongle *dongle)
 
 int	try_lock_dongles(t_coder *coder)
 {
-	if (coder->left == coder->right) // cas ou il y a seul coder
+	if (coder->left == coder->right)
 		return (0);
 	if (!dongle_is_free(coder->left) || !dongle_is_free(coder->right))
 		return (0);
@@ -41,10 +41,19 @@ int	try_lock_dongles(t_coder *coder)
 	return (1);
 }
 
-put_dongle(t_coder *coder, t_dongle *dongle)
+void	put_dongle(t_coder *coder, t_dongle *dongle)
 {
-    pthread_mutex_lock(&dongle->mutex);
-    dongle->taken = 0;
-    dongle->cooldown_until = get_time_ms() + + coder->sim->config_file.dongle_cooldown;;
-    pthread_mutex_unlock(&dongle->mutex);
+	pthread_mutex_lock(&dongle->mutex);
+	dongle->taken = 0;
+	dongle->cooldown_until = get_time_ms()
+		+ coder->sim->config_file.dongle_cooldown;
+}
+
+void	release_dongles(t_coder *coder)
+{
+	put_dongle(coder, coder->left);
+	put_dongle(coder, coder->right);
+	pthread_mutex_lock(&coder->sim->queue_mutex);
+	pthread_cond_broadcast(&coder->sim->cond);
+	pthread_mutex_unlock(&coder->sim->queue_mutex);
 }

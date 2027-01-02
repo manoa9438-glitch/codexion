@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   display_log.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/30 11:26:38 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 11:40:23 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:21:17 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,26 +25,33 @@ void	log_event(t_sim *sim, int coder_id, const char *msg)
 	pthread_mutex_unlock(&sim->log_mutex);
 }
 
-void	debug_step(t_coder *coder)
+void	log_burnout(t_sim *sim, int coder_id)
 {
-	log_event(coder->sim, coder->id, "is debugging");
-	usleep(coder->sim->config_file.time_to_debug * 1000);
+	pthread_mutex_lock(&sim->log_mutex);
+	printf("%ld %d burned out\n", get_time_ms() - sim->start_time, coder_id);
+	pthread_mutex_lock(&sim->state_mutex);
+	sim->stop = 1;
+	pthread_mutex_unlock(&sim->state_mutex);
+	pthread_mutex_unlock(&sim->log_mutex);
 }
 
-void	compile_step(t_coder *coder)
+int	check_any_burnout(t_sim *sim)
 {
-	pthread_mutex_lock(&coder->state_mutex);
-	coder->last_compile_start = get_time_ms();
-	pthread_mutex_unlock(&coder->state_mutex);
-	log_event(coder->sim, coder->id, "is compiling");
-	usleep(coder->sim->config_file.time_to_compile * 1000);
-	pthread_mutex_lock(&coder->state_mutex);
-	coder->compiles_done++;
-	pthread_mutex_unlock(&coder->state_mutex);
-}
+	int		i;
+	long	last;
 
-void	refactor_step(t_coder *coder)
-{
-	log_event(coder->sim, coder->id, "is refactoring");
-	usleep(coder->sim->config_file.time_to_refactor * 1000);
+	i = 0;
+	while (i < sim->config_file.number_of_coders)
+	{
+		pthread_mutex_lock(&sim->coders[i].state_mutex);
+		last = sim->coders[i].last_compile_start;
+		pthread_mutex_unlock(&sim->coders[i].state_mutex);
+		if ((get_time_ms() - last) >= sim->config_file.time_to_burnout)
+		{
+			log_burnout(sim, sim->coders[i].id);
+			return (1);
+		}
+		i++;
+	}
+	return (0);
 }

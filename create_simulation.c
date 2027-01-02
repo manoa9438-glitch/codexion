@@ -3,15 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   create_simulation.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/28 16:01:41 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/29 11:11:05 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:20:15 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
-
 
 int	run_simulation(t_sim *sim)
 {
@@ -34,7 +33,6 @@ int	run_simulation(t_sim *sim)
 	cleanup_sim(sim);
 	return (1);
 }
-
 
 int	main(int argc, char **argv)
 {

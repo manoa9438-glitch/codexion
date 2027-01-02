@@ -3,15 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   helpers_function.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/29 11:14:38 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 11:27:17 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:31:53 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
-
 
 long	get_time_ms(void)
 {
@@ -31,7 +30,6 @@ int	is_stopped(t_sim *sim)
 	return (stopped);
 }
 
-
 void	set_stop_and_broadcast(t_sim *sim)
 {
 	pthread_mutex_lock(&sim->state_mutex);
@@ -40,4 +38,19 @@ void	set_stop_and_broadcast(t_sim *sim)
 	pthread_mutex_lock(&sim->queue_mutex);
 	pthread_cond_broadcast(&sim->cond);
 	pthread_mutex_unlock(&sim->queue_mutex);
+}
+
+int	check_all_done(t_sim *sim)
+{
+	int	i;
+
+	i = 0;
+	while (i < sim->config_file.number_of_coders)
+	{
+		if (get_compiles_done(&sim->coders[i])
+			< sim->config_file.number_of_compiles_required)
+			return (0);
+		i++;
+	}
+	return (1);
 }

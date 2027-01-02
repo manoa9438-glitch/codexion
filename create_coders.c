@@ -3,15 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   create_coders.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mabrugge <mabrugge@student.42.fr>          +#+  +:+       +#+        */
+/*   By: manoa <manoa@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/28 16:39:20 by mabrugge          #+#    #+#             */
-/*   Updated: 2026/12/30 11:08:24 by mabrugge         ###   ########.fr       */
+/*   Updated: 2027/01/02 16:19:33 by manoa            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "header.h"
-
 
 int	init_dongles(t_sim *sim)
 {
@@ -40,7 +39,6 @@ int	init_dongles(t_sim *sim)
 	return (1);
 }
 
-
 int	init_one_coder(t_sim *sim, int i, int n)
 {
 	t_coder	*coder;
@@ -51,7 +49,6 @@ int	init_one_coder(t_sim *sim, int i, int n)
 	coder->left = &sim->dongles[i];
 	coder->right = &sim->dongles[(i + 1) % n];
 	coder->last_compile_start = sim->start_time;
-	coder->deadline = sim->start_time + sim->config_file.time_to_burnout;
 	coder->arrival_seq = 0;
 	coder->compiles_done = 0;
 	coder->sim = sim;
@@ -83,4 +80,3 @@ int	init_coders(t_sim *sim)
 	}
 	return (1);
 }
-
